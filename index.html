@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17152b">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Ichki olamim — Temperament testi</title>
+<style>
+:root{--bg:#111020;--panel:#1d1b34;--panel2:#262342;--ink:#f7f5ff;--muted:#b8b3d2;--accent:#c7a6ff;--line:#393451;--good:#a8e6cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#34254f 0,transparent 35%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:28px 18px 60px}.brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}.mark{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#d8b8ff,#8e75e8);display:grid;place-items:center;color:#211934;font-weight:900}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.08;margin:25px 0 12px;letter-spacing:-.04em}.sub{color:var(--muted);max-width:610px;margin:0 0 26px}
+.card{background:linear-gradient(145deg,rgba(39,35,67,.96),rgba(27,25,48,.98));border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 18px 60px #0004}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:9px 13px;margin:20px 0}
+button{font:inherit;border:0;cursor:pointer;border-radius:14px;padding:13px 18px;background:var(--accent);color:#211934;font-weight:750}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.progressline{height:7px;background:#37334e;border-radius:10px;overflow:hidden;margin:12px 0 22px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#e7b9ff);width:0;transition:width .2s}
+.small{font-size:13px;color:var(--muted)}.q{font-size:22px;line-height:1.35;margin:8px 0 20px}.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#292641;border:1px solid #45405f;color:var(--ink);width:100%;font-weight:500}.option:hover{border-color:var(--accent);background:#322d50}.option.selected{border-color:var(--accent);background:#3a315b;box-shadow:inset 0 0 0 1px var(--accent)}.letter{flex:0 0 28px;height:28px;border-radius:9px;background:#443c65;display:grid;place-items:center;font-size:13px;font-weight:800}
+.hidden{display:none!important}.result-title{font-size:30px;margin:5px 0}.tag{display:inline-block;border:1px solid #6e5e91;color:#e0d1ff;border-radius:99px;padding:4px 10px;font-size:12px;margin:4px 4px 4px 0}.bars{display:grid;gap:13px;margin:20px 0}.barhead{display:flex;justify-content:space-between;font-size:14px}.bar{height:9px;border-radius:9px;background:#393550;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#9b84ed,#e0b9ff);border-radius:9px}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.tile{background:#292641;border:1px solid var(--line);border-radius:16px;padding:15px}.tile h3{margin:0 0 7px;font-size:15px}.tile p{margin:0;color:var(--muted);font-size:14px}.result-section{margin-top:24px}.result-section h3{margin-bottom:6px}.result-section p{color:var(--muted);margin-top:4px}.footer{text-align:center;color:#827d9d;font-size:12px;margin-top:24px}
+@media(max-width:520px){.result-grid{grid-template-columns:1fr}.q{font-size:20px}}
+</style>
+</head>
+<body><main>
+<div class="brand"><div class="mark">IO</div> Ichki olamim · O‘zini anglash testi</div>
+<h1>O‘zingizni<br>yaxshiroq taniysizmi?</h1>
+<p class="sub">20 ta savolga samimiy javob bering. Javoblaringiz asosida to‘rtta klassik temperament yo‘nalishi bo‘yicha batafsil, mulohaza qilishga yordam beradigan natija oling.</p>
+<section class="card" id="intro">
+<h2>Testga xush kelibsiz ✨</h2>
+<p>Bu yerda “to‘g‘ri” yoki “noto‘g‘ri” javob yo‘q. Odatda qanday tutishingizni tanlang — qanday bo‘lishni istashingizni emas.</p>
+<div class="note">Eslatma: bu ilmiy tashxis yoki klinik psixologik o‘lchov emas. Temperamentlar soddalashtirilgan klassik model asosida talqin qilinadi.</div>
+<p class="small">Taxminiy vaqt: 4–6 daqiqa · 20 savol</p>
+<button id="start">Testni boshlash</button>
+</section>
+<section class="card hidden" id="quiz">
+<div class="small" id="counter"></div><div class="progressline"><span id="progress"></span></div>
+<div class="q" id="question"></div><div class="options" id="options"></div>
+<div class="actions"><button class="secondary" id="back">Orqaga</button><button id="next" disabled>Keyingi</button></div>
+</section>
+<section class="card hidden" id="result"></section>
+<div class="footer">@bookingartworm uchun tayyorlangan · O‘zingizni anglash — o‘sishning boshlanishi</div>
+</main>
+<script>
+const types={
+ sangvinik:{name:"Sangvinik",emoji:"☀️",desc:"Ochiqko‘ngil, kirishimli va jo‘shqin yo‘nalish. Yangilik va muloqot sizga kuch berishi mumkin.",strength:"Odamlar bilan tez til topishish, moslashuvchanlik, optimizm va tashabbuskorlik.",challenge:"Bir ishga uzoq diqqatni saqlash yoki boshlangan ishni oxiriga yetkazish ba’zan qiyinlashishi mumkin.",growth:"Katta vazifani mayda bosqichlarga bo‘ling. Reja va muddatlarni yozib boring; boshlagan ishingizni yakunlashni odat qiling.",stress:"Muloqot va harakat sizni tiklashi mumkin, lekin shovqin va ortiqcha bandlikdan tanaffus oling.",relations:"Samimiylik va yengil muloqot muhim. Boshqalarga ham gapirish va tinglash uchun teng imkon bering."},
+ xolerik:{name:"Xolerik",emoji:"🔥",desc:"Faol, qat’iyatli va tezkor yo‘nalish. Maqsad sari dadil yurish va tashabbus ko‘rsatish sizga xos bo‘lishi mumkin.",strength:"Qaror qabul qilish, yetakchilik, qat’iyat va qiyinchilikda harakatni boshlash.",challenge:"Shoshqaloqlik, sabrsizlik yoki hissiyot kuchayganda keskin gapirish ehtimoli bor.",growth:"Javob berishdan oldin qisqa pauza qiling. Muhim qarorlarda boshqa nuqtayi nazarni ham eshiting.",stress:"Harakat yordam berishi mumkin, biroq tiklanish uchun sokin tanaffus va uyquga ham vaqt ajrating.",relations:"Aniqlik va ochiq gaplashish qadrlanadi. Ohangni yumshatish va suhbatdoshni bo‘lmasdan tinglash yaqinlikni oshiradi."},
+ flegmatik:{name:"Flegmatik",emoji:"🌿",desc:"Bosiq, barqaror va mulohazali yo‘nalish. Shoshilmasdan, izchil ishlash sizga qulay bo‘lishi mumkin.",strength:"Sabr, ishonchlilik, barqarorlik, diqqatni uzoq saqlash va vazminlik.",challenge:"O‘zgarishlarga moslashish yoki ishni boshlash uchun turtki topish ba’zan vaqt olishi mumkin.",growth:"Kichik muddatlar belgilang. Yangilikni birdan emas, bosqichma-bosqich sinab ko‘ring.",stress:"Sokin muhit, tartib va yolg‘iz qolib fikrni jamlash tiklanishingizga yordam berishi mumkin.",relations:"Sadoqat va ishonch muhim. His-tuyg‘ularingizni ichda saqlamasdan, yaqinlaringizga so‘z bilan ham bildiring."},
+ melanxolik:{name:"Melanxolik",emoji:"🌙",desc:"Nozikta’b, chuqur fikrlovchi va sezgir yo‘nalish. Tafsilotlar va ma’noga e’tibor berishingiz mumkin.",strength:"Empatiya, kuzatuvchanlik, ijodkorlik, puxta tahlil va mas’uliyat.",challenge:"O‘zini ortiqcha tanqid qilish, xavotirga berilish yoki mukammallikni kutish charchatishi mumkin.",growth:"“Yetarlicha yaxshi” mezonini belgilang. O‘zingizga yaqin insoningizga ko‘rsatadigan mehr bilan munosabatda bo‘ling.",stress:"Tinch muhit va hislaringizni yozib chiqish foydali bo‘lishi mumkin. Ishonchli inson bilan gaplashing.",relations:"Chuqur va samimiy aloqalar qadrlanadi. Ehtiyojlaringizni ochiq aytish noto‘g‘ri tushunishlarning oldini oladi."}
+};
+const qs=[
+["Yangi davraga tushganingizda odatda…",["Tez tanishib, suhbatga qo‘shilaman.","O‘zim tashabbus ko‘rsatib, suhbatni boshlab yuboraman.","Avval kuzataman, keyin asta-sekin qo‘shilaman.","Odamlarni his qilib, kim bilan yaqinlashishni o‘ylayman."]],
+["Kutilmagan o‘zgarish bo‘lsa…",["Qiziqaman, tez moslashaman.","Darhol yechim topishga kirishaman.","Vaziyatni tushunib, shoshilmay moslashaman.","Biroz xavotirlanib, tafsilotlarni tahlil qilaman."]],
+["Jamoaviy ishda siz ko‘proq…",["Kayfiyat va muloqotni jonlantiraman.","Yetakchilikni qo‘lga olaman.","Barqaror vazifalarni ishonchli bajaraman.","Sifat va tafsilotlarga e’tibor beraman."]],
+["Biror ish rejangiz buzilsa…",["Boshqa qiziqarli yo‘l topaman.","Tezda yangi reja tuzaman.","Vaziyat tinchishini kutib, qayta rejalayman.","Nima xato bo‘lganini chuqur o‘ylayman."]],
+["Bo‘sh vaqtingizda…",["Do‘stlar bilan uchrashishni yoqtiraman.","Faol mashg‘ulot yoki yangi maqsad tanlayman.","Tinch, odatiy mashg‘ulotlarni afzal ko‘raman.","Kitob, ijod yoki yolg‘iz mulohazani yoqtiraman."]],
+["Qaror qabul qilishda…",["Ko‘pincha sezgimga va kayfiyatga tayanaman.","Tez va qat’iy qaror qilaman.","Barcha tomonini ko‘rib, xotirjam qaror qilaman.","Uzoq tahlil qilib, xatoga yo‘l qo‘ymaslikka intilaman."]],
+["Sizni ko‘proq nima charchatadi?",["Bir xillik va yolg‘izlik.","Sekinlik va natijasizlik.","Doimiy shoshilish va keskinlik.","Tanqid va noaniqlik."]],
+["Tanqid eshitsangiz…",["Tezda unutib, oldinga yuraman.","O‘zimni himoya qilib, fikrimni aytaman.","Tinch qabul qilib, keyin o‘ylab ko‘raman.","Uzoq eslab, ichimda tahlil qilaman."]],
+["Maqsad sari…",["Ilhom bilan kirishib, yo‘lda moslashaman.","Dadillik bilan tez harakat qilaman.","Sekin, lekin izchil davom etaman.","Puxta reja qilib, mukammal bajarishga intilaman."]],
+["Bahs paytida…",["Vaziyatni yumshatishga harakat qilaman.","Fikrimni ochiq va qat’iy aytaman.","Keskinlikdan qochib, murosani izlayman.","Har bir gapni o‘ylab, dalil bilan javob beraman."]],
+["Yaqinlaringiz sizni qanday ta’riflashi mumkin?",["Quvnoq va kirishimli.","Jasur va talabchan.","Bosiq va ishonchli.","Sezgir va chuqur fikrlovchi."]],
+["Vazifani bajarishda…",["Bir nechta ishni navbatma-navbat qilaman.","Tezlik va natijaga e’tibor beraman.","Bir maromda, tartib bilan ishlayman.","Mayda detallarni ham tekshiraman."]],
+["Notanish joyga borsangiz…",["Atrof bilan tez tanishib ketaman.","Yo‘lni topib, ishni o‘zim boshqaraman.","Avval vaziyatni kuzataman.","Oldindan ma’lumot to‘plab, tayyorlanaman."]],
+["Hissiyotlaringiz…",["Tez o‘zgaradi, lekin tez tiklanaman.","Kuchli va jo‘shqin namoyon bo‘ladi.","Odatda barqaror va sokin.","Chuqur kechadi, ko‘p narsani ichimda saqlayman."]],
+["Biror kishi yordam so‘rasa…",["Kayfiyat bilan darhol yordam beraman.","Muammoni hal qilishga kirishaman.","Qo‘limdan kelgancha sabr bilan ko‘maklashaman.","Uning holatini tushunishga va nozik jihatlarni sezishga urinaman."]],
+["Ishni boshlashda sizga…",["Qiziqish va ilhom kerak.","Aniq maqsad va chaqiriq kerak.","Tinch sharoit va aniq tartib kerak.","Tayyorlanish va ishonch kerak."]],
+["Dam olishning eng yaxshi usuli…",["Do‘stlar, suhbat va yangi taassurotlar.","Sport, sayr yoki faol mashg‘ulot.","Sokin muhit va odatiy mashg‘ulot.","Yolg‘izlik, musiqa yoki ijod."]],
+["Xato qilsangiz…",["O‘zimni koyimay, davom etaman.","Xatoni tuzatib, keyingi safar kuchliroq bo‘laman.","Tinchlik bilan sababini ko‘rib chiqaman.","O‘zimni ko‘p tanqid qilib yuborishim mumkin."]],
+["Vaqt bosimi bo‘lsa…",["Tez harakatlanib, vaziyatga moslashaman.","Bosimda ham tez qaror qilaman.","Vazifalarni tartiblab, birma-bir bajaraman.","Xatoga yo‘l qo‘ymaslik uchun diqqatni jamlayman."]],
+["Siz uchun eng muhim qadriyat…",["Erkinlik, quvonch va muloqot.","Natija, jasorat va ta’sir.","Tinchlik, ishonch va barqarorlik.","Mazmun, samimiyat va chuqurlik."]]
+];
+const keys=["sangvinik","xolerik","flegmatik","melanxolik"];
+let idx=0,answers=Array(qs.length).fill(null);
+const $=id=>document.getElementById(id);
+const tg=window.Telegram&&window.Telegram.WebApp;
+const inTg=!!(tg&&tg.platform&&tg.platform!=="unknown");
+/* Mini App havolasi tayyor bo'lgach shu yerga yozing, masalan https://t.me/botingiz/test */
+const APP_LINK="https://t.me/bookingartworm";
+if(inTg){tg.ready();tg.expand();if(tg.isVersionAtLeast("6.1")){tg.setHeaderColor("#17152b");tg.setBackgroundColor("#111020");}}
+$("start").onclick=()=>{ $("intro").classList.add("hidden");$("quiz").classList.remove("hidden");render();window.scrollTo(0,0); };
+function render(){ $("counter").textContent=`${idx+1} / ${qs.length}-savol`; $("progress").style.width=((idx+1)/qs.length*100)+"%";$("question").textContent=qs[idx][0];$("options").innerHTML="";
+qs[idx][1].forEach((s,j)=>{let b=document.createElement("button");b.className="option"+(answers[idx]===j?" selected":"");b.innerHTML=`<span class="letter">${"ABCD"[j]}</span><span>${s}</span>`;b.onclick=()=>{answers[idx]=j;render();};$("options").appendChild(b);});
+$("back").disabled=idx===0;$("next").disabled=answers[idx]===null;$("next").textContent=idx===qs.length-1?"Natijani ko‘rish":"Keyingi";}
+$("back").onclick=()=>{if(idx>0){idx--;render();}};
+$("next").onclick=()=>{if(idx<qs.length-1){idx++;render();}else showResult();window.scrollTo(0,0);};
+function showResult(){let scores=[0,0,0,0];answers.forEach(a=>scores[a]++);let total=scores.reduce((a,b)=>a+b,0);let ranked=keys.map((k,i)=>({k,v:scores[i]})).sort((a,b)=>b.v-a.v);let main=types[ranked[0].k],second=types[ranked[1].k];let pct=ranked.map(x=>Math.round(x.v/total*100));let tie=ranked[0].v===ranked[1].v;let mix=tie?`${main.name} va ${second.name.toLowerCase()} yo‘nalishlari sizda teng chiqdi.`:pct[0]>=40?`Sizda ${main.name.toLowerCase()} yo‘nalishi nisbatan ustun. ${second.name.toLowerCase()} xususiyatlari ham sezilishi mumkin.`:`Sizning javoblaringiz bir nechta yo‘nalishga tarqalgan. ${main.name.toLowerCase()} biroz ustun, ${second.name.toLowerCase()} esa unga yaqin.`;
+let r=$("result");r.innerHTML=`<div class="small">SIZNING NATIJANGIZ</div><h2 class="result-title">${main.emoji} ${main.name}</h2><p>${main.desc}</p><span class="tag">Asosiy yo‘nalish</span><span class="tag">O‘zini anglash profili</span><div class="bars"><h3>Javoblar taqsimoti</h3>${ranked.map(x=>`<div><div class="barhead"><span>${types[x.k].emoji} ${types[x.k].name}</span><b>${Math.round(x.v/total*100)}%</b></div><div class="bar"><i style="width:${x.v/total*100}%"></i></div></div>`).join("")}</div><div class="note">${mix} Foizlar faqat shu testdagi javoblaringiz ulushini ko‘rsatadi — ular shaxsiyatingizning aniq o‘lchovi emas.</div><div class="result-grid"><div class="tile"><h3>💎 Kuchli jihatlar</h3><p>${main.strength}</p></div><div class="tile"><h3>🧭 E’tibor berish kerak</h3><p>${main.challenge}</p></div><div class="tile"><h3>🌱 Rivojlanish tavsiyasi</h3><p>${main.growth}</p></div><div class="tile"><h3>🌧 Stress paytida</h3><p>${main.stress}</p></div></div><div class="result-section"><h3>❤️ Munosabatlarda</h3><p>${main.relations}</p></div><div class="result-section"><h3>🔎 Ikkinchi yaqin yo‘nalish: ${second.name}</h3><p>${second.desc} Bu aralashlik odatiy: odamlar ko‘pincha bitta turga to‘liq mos kelmaydi.</p></div><div class="result-section"><h3>Yodingizda bo‘lsin</h3><p>Temperament — o‘zingizni tushunish uchun soddalashtirilgan ramka, qat’iy yorliq emas. Muhit, tajriba, qadriyat va o‘rganilgan ko‘nikmalar xulq-atvoringizga ta’sir qiladi.</p></div><div class="actions"><button id="share">Natijani ulashish</button><button class="secondary" id="again">Qayta ishlash</button></div>`;
+$("quiz").classList.add("hidden");r.classList.remove("hidden");
+$("share").onclick=()=>{let txt=`MENING ICHKI OLAMIM\nNatijam: ${main.name}\n`+ranked.map(x=>`${types[x.k].name}: ${Math.round(x.v/total*100)}%`).join("\n")+`\n\n${main.desc}\nTest: @bookingartworm`;if(inTg){tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(APP_LINK)+"&text="+encodeURIComponent(txt));return;}if(navigator.share)navigator.share({title:"Mening temperament testim",text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>$("share").textContent="Nusxalandi ✓");};
+$("again").onclick=()=>{idx=0;answers=Array(qs.length).fill(null);r.classList.add("hidden");$("intro").classList.remove("hidden");window.scrollTo(0,0);};
+}
+</script></body></html>
